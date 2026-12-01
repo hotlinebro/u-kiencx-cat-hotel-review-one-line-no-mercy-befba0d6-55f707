@@ -23,6 +23,7 @@ CANDIDATES = [
     "Five stars: the staff finally mastered check-in — bow, present the salmon, and do not make eye contact.",
     "One star: I requested the sunny suite, got the laundry basket, and the concierge had the nerve to call it an upgrade.",
     "Two stars: the bed snores, steals the blanket, and the concierge keeps moving my sunbeam into the shade without asking.",
+    "Two stars: the bed snores, steals the blanket, and the concierge moved my sunbeam — so I napped in the shade out of spite.",
     "One star: housekeeping keeps 'cleaning' my litter tray, the minibar is empty, and the staff stepped on my tail.",
     "Four stars: room service is prompt, the bed is warm, but the concierge insists on kissing my belly against hotel policy.",
 ]
@@ -43,7 +44,7 @@ CLICHES = (
 # Words that carry the punch: a demand, a reversal, a formal complaint.
 PUNCH_WORDS = (
     "never", "without asking", "had the nerve", "against hotel policy",
-    "do not", "finally", "insists",
+    "do not", "finally", "insists", "out of spite",
 )
 
 

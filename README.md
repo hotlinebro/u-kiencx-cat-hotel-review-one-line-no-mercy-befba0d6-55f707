@@ -8,9 +8,9 @@ A make.fun entry for [Cat Hotel Review: One Line, No Mercy](https://make.fun/bou
 
 ## The entry
 
-> Two stars: the bed snores, steals the blanket, and the concierge keeps moving my sunbeam into the shade without asking.
+> Two stars: the bed snores, steals the blanket, and the concierge moved my sunbeam — so I napped in the shade out of spite.
 
-The human is the hotel: the bed (it snores, it steals the blanket), the concierge (relocating the sunbeam into the shade — the one amenity that matters — without asking). No knocked glass, no 3am feeding, no cardboard box: the joke is a fresh, feline complaint in hotel language, setup and punch inside a single 119-character line.
+The human is the hotel: the bed (it snores, it steals the blanket), the concierge (relocating the sunbeam into the shade — the one amenity that matters), and the punch is pure cat: napping in the shade out of spite. No knocked glass, no 3am feeding, no cardboard box: the joke is a fresh, feline complaint in hotel language, setup and punch inside a single 122-character line.
 
 ## How it works
 
