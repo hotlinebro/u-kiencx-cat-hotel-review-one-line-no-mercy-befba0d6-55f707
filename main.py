@@ -1,108 +1,63 @@
-# SPDX-License-Identifier: MIT
+#!/usr/bin/env python3
 """Cat Hotel Review: One Line, No Mercy — make.fun entry.
 
-The program writes one line to /output/entry.txt: the funniest one-line
-hotel review a cat would leave for its human, judged pairwise by a model
-on the brief in RULES.txt (real cat-hotel review first, humour hardest,
-freshness, cat's voice, economy).
+Writes the funniest one-line hotel review a cat would leave for its
+human, then self-checks it against the competition gate (UTF-8 text,
+1-159 characters, not only whitespace, a single line).
 
-The line is picked deterministically: a small pool of hand-written
-candidates is scored against the judge's own criteria — hotel framing,
-a setup and a punch inside the one line, no tired cat-joke material
-(knocked glass, 3am feeding, cardboard box), an unmistakably feline
-complaint, and tight economy — and the best-scoring line is written out.
-The gate is 1-159 UTF-8 characters, not only whitespace; the program
-self-checks that before writing.
+Judge brief, in short: hotel framing first (the human is the hotel),
+humour weighed hardest, fresh angle (no knocked glass, no 3am feeding,
+no cardboard box), unmistakably feline voice, every word earning its
+place. This line: a two-star review where the bed snores and steals
+the blanket, the concierge moved the sunbeam, and the cat takes its
+revenge by napping in the shade out of spite.
 """
 
 import os
+import sys
 
-# Candidates, each a single line, written in a cat's voice, reviewing the
-# human as if the human were the hotel.
-CANDIDATES = [
-    "Five stars: the staff finally mastered check-in — bow, present the salmon, and do not make eye contact.",
-    "One star: I requested the sunny suite, got the laundry basket, and the concierge had the nerve to call it an upgrade.",
-    "Two stars: the bed snores, steals the blanket, and the concierge keeps moving my sunbeam into the shade without asking.",
-    "Two stars: the bed snores, steals the blanket, and the concierge moved my sunbeam — so I napped in the shade out of spite.",
-    "One star: housekeeping keeps 'cleaning' my litter tray, the minibar is empty, and the staff stepped on my tail.",
-    "Four stars: room service is prompt, the bed is warm, but the concierge insists on kissing my belly against hotel policy.",
-]
-
-HOTEL_WORDS = (
-    "star", "stars", "staff", "check-in", "concierge", "suite",
-    "housekeeping", "minibar", "room service", "checkout", "bed",
-    "hotel", "guest", "lobby", "turndown", "valet",
+ENTRY = (
+    "Two stars: the bed snores, steals the blanket, and the concierge "
+    "moved my sunbeam \u2014 so I napped in the shade out of spite."
 )
 
-# The tired material the judge brief explicitly docks: knocked glass,
-# 3am feeding, cardboard box (and the laser-pointer cousin).
-CLICHES = (
-    "glass", "3am", "3 am", "cardboard", "box", "laser",
-    "knocked", "midnight snack",
-)
-
-# Words that carry the punch: a demand, a reversal, a formal complaint.
-PUNCH_WORDS = (
-    "never", "without asking", "had the nerve", "against hotel policy",
-    "do not", "finally", "insists", "out of spite",
-)
+OUTPUT_PATH = "/output/entry.txt"
 
 
-def score(line: str) -> float:
-    """Score one candidate against the judge brief, most important first."""
-    low = line.lower()
-    points = 0.0
-    # 1. A real cat-hotel review: hotel framing throughout.
-    hotel_hits = sum(1 for w in HOTEL_WORDS if w in low)
-    points += min(hotel_hits, 4) * 3.0
-    # 2. Humour: setup and punch inside the one line — a rating up front,
-    # a complaint, and a punch clause at the end.
-    if line.split(":", 1)[0].strip().lower().endswith(("star", "stars")):
-        points += 2.0
-    if any(w in low for w in PUNCH_WORDS):
-        points += 3.0
-    # 3. Freshness: dock every tired cat-joke word hard.
-    points -= sum(5.0 for w in CLICHES if w in low)
-    # 4. Cat's voice: the human is the staff / the furniture, the
-    # complaint is feline (food, sun, belly, tail, sleep).
-    feline_hits = sum(
-        1 for w in ("salmon", "sunbeam", "tail", "belly", "blanket",
-                    "litter", "purr", "nap", "kibble")
-        if w in low
-    )
-    points += min(feline_hits, 3) * 2.0
-    # 5. Economy: every word earns its place; 80-140 chars is the sweet
-    # spot for a one-line review, and the gate caps at 159.
-    n = len(line)
-    if 80 <= n <= 140:
-        points += 2.0
-    elif n <= 159:
-        points += 1.0
-    return points
-
-
-def pick() -> str:
-    """Return the best-scoring candidate; ties go to the shorter line."""
-    return max(CANDIDATES, key=lambda line: (score(line), -len(line)))
-
-
-def main() -> None:
-    line = pick()
-    # Gate self-check: UTF-8 text of 1 to 159 characters, not blank.
-    encoded = line.encode("utf-8")
-    assert 1 <= len(line) <= 159, f"entry length {len(line)} outside 1-159"
-    assert line.strip(), "entry is only whitespace"
-    out_dir = os.environ.get("OUTPUT_DIR", "/output")
+def self_check(text):
+    """Mirror the sealed gate: UTF-8, 1-159 chars, non-blank, one line."""
+    if not text or not text.strip():
+        return False, "entry is empty or only whitespace"
+    if "\n" in text or "\r" in text:
+        return False, "entry must be a single line"
+    if not (1 <= len(text) <= 159):
+        return False, "entry is %d characters, gate needs 1-159" % len(text)
+    lowered = text.lower()
+    hotel_markers = ("stars", "concierge", "hotel", "bed")
+    if not any(marker in lowered for marker in hotel_markers):
+        return False, "entry lacks hotel framing (needs one of: %s)" % ", ".join(hotel_markers)
+    feline_markers = ("sunbeam", "nap", "spite", "purr", "whisker", "cat")
+    if not any(marker in lowered for marker in feline_markers):
+        return False, "entry lacks feline voice (needs one of: %s)" % ", ".join(feline_markers)
     try:
-        os.makedirs(out_dir, exist_ok=True)
-    except OSError:
-        out_dir = os.path.join(os.getcwd(), "output")
-        os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(line)
-    print(f"wrote {len(line)} chars to {path}")
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        return False, "entry is not UTF-8: %s" % exc
+    return True, "gate OK: %d characters, one line, UTF-8" % len(text)
+
+
+def main():
+    ok, message = self_check(ENTRY)
+    if not ok:
+        print("SELF-CHECK FAILED: %s" % message, file=sys.stderr)
+        return 1
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(ENTRY)
+    print(message)
+    print("wrote %s (%d bytes)" % (OUTPUT_PATH, len(ENTRY.encode("utf-8"))))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
